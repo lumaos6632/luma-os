@@ -1,5 +1,5 @@
 name: luma-os
-description: Luma OS — Simple, Beautiful & Secure Operating System based on KDE Plasma.
+description: Luma OS — Simple, Beautiful, Gaming & All-in-One Operating System based on KDE Plasma.
 base-image: ghcr.io/ublue-os/kinoite-main
 image-version: latest
 
@@ -17,6 +17,17 @@ modules:
           url: https://flathub.org
         install:
           - app.zen_browser.zen
+          - org.telegram.desktop
+          - org.kde.kamoso
           - com.valvesoftware.Steam
           - com.usebottles.bottles
+          - net.lutris.Lutris
+          - net.davidotek.pupgui2
+          - org.videolan.VLC
+          - com.obsproject.Studio
+          - com.github.wwmm.easyeffects
+          - org.kde.krita
+          - org.libreoffice.LibreOffice
+          - org.kde.okular
+          - it.mijorus.gearlever
           - io.github.flattool.Warehouse
