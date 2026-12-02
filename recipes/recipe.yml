@@ -12,11 +12,10 @@ modules:
   - type: default-flatpaks
     notify: true
     system:
+      repo: https://flathub.org
       install:
         - app.zen_browser.zen
         - com.valvesoftware.Steam
         - com.usebottles.bottles
         - io.github.flattool.Warehouse
-
-  - type: signing
 
