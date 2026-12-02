@@ -1,6 +1,6 @@
 name: luma-os
-description: Luma OS — Simple, Beautiful, Gaming & All-in-One Operating System based on KDE Plasma.
-base-image: ghcr.io/ublue-os/kinoite-main
+description: Luma OS — Simple, Beautiful, Gaming & All-in-One Operating System based on GNOME.
+base-image: ghcr.io/ublue-os/silverblue-main
 image-version: latest
 
 modules:
@@ -8,6 +8,13 @@ modules:
     files:
       - source: system
         destination: /
+
+  - type: gnome-extensions
+    install:
+      - Dash to Dock
+      - Blur my Shell
+      - AppIndicator and KStatusNotifierItem Support
+      - Burn My Windows
 
   - type: default-flatpaks
     configurations:
@@ -18,7 +25,7 @@ modules:
         install:
           - app.zen_browser.zen
           - org.telegram.desktop
-          - org.kde.kamoso
+          - org.gnome.Snapshot
           - com.valvesoftware.Steam
           - com.usebottles.bottles
           - net.lutris.Lutris
@@ -28,6 +35,6 @@ modules:
           - com.github.wwmm.easyeffects
           - org.kde.krita
           - org.libreoffice.LibreOffice
-          - org.kde.okular
           - it.mijorus.gearlever
           - io.github.flattool.Warehouse
+          - com.mattjakeman.ExtensionManager
