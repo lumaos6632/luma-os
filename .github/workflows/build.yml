@@ -1,36 +1,22 @@
-name: bluebuild
+name: Build Luma OS ISO
 on:
-  schedule:
-    - cron:
-        "00 06 * * *" # build at 06:00 UTC every day
-  push:
-    paths-ignore:
-      - "**.md"
-  pull_request:
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
-  cancel-in-progress: true
-
 jobs:
-  bluebuild:
-    name: Build Custom Image
+  build-iso:
+    name: Generate ISO
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      packages: write
-      id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        recipe:
-          - recipe.yml
+      contents: write
+      packages: read
     steps:
-      - name: Build Custom Image
-        uses: blue-build/github-action@v1.13
+      - name: Generate Luma OS ISO
+        run: |
+          sudo podman run --rm --privileged -v "$PWD":/output ghcr.io/blue-build/cli:latest generate-iso --iso-name luma-os.iso image ghcr.io/lumaos6632/luma-os:latest
+
+      - name: Upload ISO Artifact
+        uses: actions/upload-artifact@v4
         with:
-          recipe: ${{ matrix.recipe }}
-          build_opts: --no-sign
-          registry_token: ${{ github.token }}
-          pr_event_number: ${{ github.event.number }}
+          name: luma-os-iso
+          path: luma-os.iso
+
