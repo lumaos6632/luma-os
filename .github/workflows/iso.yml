@@ -12,15 +12,19 @@ jobs:
     steps:
       - name: Generate Luma OS ISO
         run: |
-          mkdir -p "$PWD/out"
+          mkdir -p "$PWD/out" "$PWD/output"
           sudo docker run --rm --privileged \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD/out":/out \
+            -v "$PWD/output":/output \
+            -v "$PWD/out":/build \
             --entrypoint bluebuild \
             ghcr.io/blue-build/cli:latest \
-            generate-iso --iso-name luma-os.iso --output-dir /out image ghcr.io/lumaos6632/luma-os:latest
+            generate-iso --iso-name luma-os.iso image ghcr.io/lumaos6632/luma-os:latest
+          sudo find "$PWD" /var/lib/docker -name "*.iso" -exec cp {} "$PWD/out/luma-os.iso" \; 2>/dev/null || true
           sudo chown -R $USER:$USER "$PWD/out"
           sudo chmod -R 755 "$PWD/out"
+          ls -lh "$PWD/out"
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
