@@ -12,11 +12,12 @@ jobs:
     steps:
       - name: Generate Luma OS ISO
         run: |
-          sudo podman run --rm --privileged -v "$PWD":/output ghcr.io/blue-build/cli:latest generate-iso --iso-name luma-os.iso image ghcr.io/lumaos6632/luma-os:latest
+          sudo docker run --rm --privileged -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD":/work -w /work --entrypoint bluebuild ghcr.io/blue-build/cli:latest generate-iso --iso-name luma-os.iso --output-dir /work image ghcr.io/lumaos6632/luma-os:latest
+          sudo chown -R $USER:$USER "$PWD"
+          sudo chmod -R 755 "$PWD"
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
         with:
           name: luma-os-iso
           path: luma-os.iso
-
