@@ -17,4 +17,5 @@ jobs:
         uses: blue-build/github-action@v1.14
         with:
           recipe: recipe.yml
+          iso: true
           build_opts: --no-sign
