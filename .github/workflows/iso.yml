@@ -21,7 +21,6 @@ jobs:
             generate-iso --iso-name luma-os.iso --output-dir /out image ghcr.io/lumaos6632/luma-os:latest
           sudo chown -R $USER:$USER "$PWD/out"
           sudo chmod -R 755 "$PWD/out"
-          ls -la "$PWD/out"
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
