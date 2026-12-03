@@ -10,16 +10,9 @@ jobs:
       contents: write
       packages: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install BlueBuild CLI
-        run: |
-          bash <(curl -s https://githubusercontent.com)
-
       - name: Generate Luma OS ISO
         run: |
-          sudo bluebuild generate-iso --iso-name luma-os.iso image ghcr.io/lumaos6632/luma-os:latest
+          sudo podman run --rm --privileged -v "$PWD":/output --entrypoint bluebuild ghcr.io/blue-build/cli:latest generate-iso --iso-name luma-os.iso --output-dir /output image ghcr.io/lumaos6632/luma-os:latest
 
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
