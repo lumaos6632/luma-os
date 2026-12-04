@@ -20,7 +20,9 @@ jobs:
             --entrypoint bluebuild \
             ghcr.io/blue-build/cli:latest \
             generate-iso --iso-name luma-os.iso image ghcr.io/lumaos6632/luma-os:latest
-          sudo cp /work/build/luma-os.iso "$PWD/out/luma-os.iso"
+          ISO_PATH=$(sudo find /work -name "luma-os.iso" | head -n 1)
+          echo "Found ISO at: $ISO_PATH"
+          sudo cp "$ISO_PATH" "$PWD/out/luma-os.iso"
           sudo chown -R $USER:$USER "$PWD/out"
           sudo chmod -R 755 "$PWD/out"
 
