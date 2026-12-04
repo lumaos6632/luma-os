@@ -18,14 +18,17 @@ modules:
       - papirus-icon-theme
       - gnome-tweaks
       - dconf-editor
-      - gnome-shell-extension-dash-to-dock
-      - gnome-shell-extension-blur-my-shell
-      - gnome-shell-extension-appindicator
-      - gnome-shell-extension-compiz-windows-effect
-      - gnome-shell-extension-burn-my-windows
-      - gnome-shell-extension-arcmenu
       - NetworkManager-openvpn-gnome
       - wireguard-tools
+
+  - type: gnome-extensions
+    install:
+      - Dash to Dock
+      - Blur my Shell
+      - AppIndicator and KStatusNotifierItem Support
+      - Compiz windows effect
+      - Burn My Windows
+      - ArcMenu
 
   - type: default-flatpaks
     notify: true
