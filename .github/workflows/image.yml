@@ -25,4 +25,5 @@ jobs:
         with:
           recipe: recipes/recipe.yml
           registry: ghcr.io
-          registry-token: ${{ secrets.GITHUB_TOKEN }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          push: true
