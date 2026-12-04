@@ -1,6 +1,6 @@
 name: luma-os
-description: Luma OS — Simple, Beautiful, Gaming & All-in-One Operating System based on GNOME.
-base-image: ghcr.io/ublue-os/silverblue-main
+description: Luma OS — minimal, smooth and gaming-ready atomic Linux OS with macOS and Cyberpunk themes.
+base-image: ghcr.io/ublue-os/silverblue-nvidia-open
 image-version: latest
 
 modules:
@@ -9,32 +9,157 @@ modules:
       - source: system
         destination: /
 
-  - type: gnome-extensions
+  - type: rpm-ostree
     install:
-      - Dash to Dock
-      - Blur my Shell
-      - AppIndicator and KStatusNotifierItem Support
-      - Burn My Windows
+      - gamemode
+      - mangohud
+      - zenity
+      - ulauncher
+      - papirus-icon-theme
+      - gnome-tweaks
+      - dconf-editor
+      - gnome-shell-extension-dash-to-dock
+      - gnome-shell-extension-blur-my-shell
+      - gnome-shell-extension-appindicator
+      - gnome-shell-extension-compiz-windows-effect
+      - gnome-shell-extension-burn-my-windows
+      - gnome-shell-extension-arcmenu
+      - NetworkManager-openvpn-gnome
+      - wireguard-tools
 
   - type: default-flatpaks
-    configurations:
-      - notify: true
-        scope: system
-        repo:
-          url: https://flathub.org
-        install:
-          - app.zen_browser.zen
-          - org.telegram.desktop
-          - org.gnome.Snapshot
-          - com.valvesoftware.Steam
-          - com.usebottles.bottles
-          - net.lutris.Lutris
-          - net.davidotek.pupgui2
-          - org.videolan.VLC
-          - com.obsproject.Studio
-          - com.github.wwmm.easyeffects
-          - org.kde.krita
-          - org.libreoffice.LibreOffice
-          - it.mijorus.gearlever
-          - io.github.flattool.Warehouse
-          - com.mattjakeman.ExtensionManager
+    notify: true
+    system:
+      install:
+        - app.zen_browser.zen
+        - org.telegram.desktop
+        - com.valvesoftware.Steam
+        - net.lutris.Lutris
+        - com.usebottles.bottles
+        - net.davidotek.pupgui2
+        - com.obsproject.Studio
+        - org.videolan.VLC
+        - org.kde.krita
+        - org.libreoffice.LibreOffice
+        - com.github.wwmm.easyeffects
+        - com.mattjakeman.ExtensionManager
+        - io.github.flattool.Warehouse
+        - it.mijorus.gearlever
+        - io.missioncenter.MissionCenter
+        - com.github.tchx84.Flatseal
+        - com.protonvpn.www
+        - com.rafaelmardojai.Blanket
+
+  - type: script
+    snippets:
+      - "rm -f /usr/share/pixmaps/fedora-gdm-logo.png /usr/share/pixmaps/fedora-logo*.png"
+      - |
+        mkdir -p /etc/dconf/db/gdm.d /etc/dconf/db/local.d
+        cat << 'EOF' > /etc/dconf/db/gdm.d/01-lumaos
+        [org/gnome/login-screen]
+        logo=''
+        EOF
+        cat << 'EOF' > /etc/dconf/db/local.d/01-lumaos-macos
+        [org/gnome/desktop/interface]
+        color-scheme='prefer-dark'
+        icon-theme='Papirus-Dark'
+        enable-animations=true
+        font-antialiasing='rgba'
+
+        [org/gnome/desktop/background]
+        picture-options='none'
+        primary-color='#0b0f19'
+        secondary-color='#1e1b4b'
+        color-shading-type='vertical'
+
+        [org/gnome/desktop/wm/preferences]
+        button-layout='appmenu:minimize,maximize,close'
+
+        [org/gnome/shell]
+        enabled-extensions=['dash-to-dock@://gmail.com', 'blur-my-shell@aunetx', 'appindicatorsupport@://gmail.com', 'compiz-windows-effect@://github.com', 'arcmenu@arcmenu.com']
+
+        [org/gnome/shell/extensions/dash-to-dock]
+        dock-position='BOTTOM'
+        dock-fixed=false
+        intellihide=true
+        require-pressure-to-show=false
+        extend-height=false
+        icon-size-fixed=false
+        dash-max-icon-size=48
+        custom-theme-shrink=true
+        transparency-mode='DYNAMIC'
+        background-opacity=0.45
+        show-show-apps-button=true
+        show-apps-at-top=false
+        running-indicator-style='DOTS'
+        EOF
+        dconf update
+      - |
+        cat << 'EOF' > /usr/local/bin/luma-theme-switcher
+        #!/bin/bash
+        CHOICE=$(zenity --list --radiolist \
+          --title="Добро пожаловать в Luma OS 1.1" \
+          --text="Выберите стиль оформления вашего рабочего стола:" \
+          --column="Выбор" --column="Стиль" --column="Описание" \
+          TRUE "macOS" "Плавающий док снизу, стеклянное размытие и плавная анимация окон" \
+          FALSE "Cyberpunk" "Яркие неоновые анимации окон Burn My Windows и эффект стекла" \
+          FALSE "Classic" "Строгий минималистичный режим без лишних эффектов (максимум FPS)" \
+          --width=640 --height=280)
+
+        case "$CHOICE" in
+          "macOS")
+            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+            gsettings set org.gnome.desktop.interface enable-animations true
+            gnome-extensions enable dash-to-dock@://gmail.com
+            gnome-extensions enable blur-my-shell@aunetx
+            gnome-extensions enable compiz-windows-effect@://github.com
+            gnome-extensions disable burn-my-windows@://github.com
+            ;;
+          "Cyberpunk")
+            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+            gsettings set org.gnome.desktop.interface enable-animations true
+            gnome-extensions enable dash-to-dock@://gmail.com
+            gnome-extensions enable blur-my-shell@aunetx
+            gnome-extensions enable burn-my-windows@://github.com
+            ;;
+          "Classic")
+            gsettings set org.gnome.desktop.interface enable-animations false
+            gnome-extensions disable blur-my-shell@aunetx
+            gnome-extensions disable compiz-windows-effect@://github.com
+            gnome-extensions disable burn-my-windows@://github.com
+            ;;
+        esac
+        mkdir -p ~/.config
+        touch ~/.config/luma-welcomed
+        EOF
+        chmod +x /usr/local/bin/luma-theme-switcher
+        cat << 'EOF' > /usr/share/applications/luma-theme-switcher.desktop
+        [Desktop Entry]
+        Name=Luma Theme Switcher
+        Comment=Выбор стиля интерфейса Luma OS (macOS / Cyberpunk / Classic)
+        Exec=/usr/local/bin/luma-theme-switcher
+        Icon=preferences-desktop-theme
+        Terminal=false
+        Type=Application
+        Categories=Settings;DesktopSettings;
+        EOF
+        mkdir -p /etc/xdg/autostart
+        cat << 'EOF' > /etc/xdg/autostart/luma-welcome.desktop
+        [Desktop Entry]
+        Name=Luma Welcome
+        Exec=bash -c '[ ! -f ~/.config/luma-welcomed ] && /usr/local/bin/luma-theme-switcher'
+        Type=Application
+        X-GNOME-Autostart-enabled=true
+        EOF
+
+  - type: os-release
+    properties:
+      NAME: "Luma OS"
+      PRETTY_NAME: "Luma OS 1.1 (Minimal Gaming Edition)"
+      ID: lumaos
+      ID_LIKE: fedora
+      VERSION: "1.1"
+      VERSION_ID: "1.1"
+      HOME_URL: "https://github.io"
+
+  - type: signing
