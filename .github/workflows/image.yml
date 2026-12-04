@@ -15,16 +15,23 @@ jobs:
     permissions:
       contents: read
       packages: write
-      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build Custom Image
-        uses: blue-build/github-action@v1
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          recipe: recipes/recipe.yml
           registry: ghcr.io
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
-          push: true
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Luma OS Image
+        run: |
+          sudo docker run --rm --privileged \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD":/work \
+            -w /work \
+            --entrypoint bluebuild \
+            ghcr.io/blue-build/cli:latest \
+            build --no-sign --push recipes/recipe.yml
