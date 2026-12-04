@@ -1,6 +1,6 @@
 name: luma-os
 description: Luma OS — minimal, smooth and gaming-ready atomic Linux OS with macOS and Cyberpunk themes.
-base-image: ghcr.io/ublue-os/silverblue-nvidia-open
+base-image: ghcr.io/ublue-os/silverblue-nvidia
 image-version: latest
 
 modules:
@@ -161,4 +161,3 @@ modules:
       VERSION: "1.1"
       VERSION_ID: "1.1"
       HOME_URL: "https://github.io"
-
