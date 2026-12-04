@@ -1,0 +1,28 @@
+name: Build Luma OS Image
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'recipes/**'
+      - 'files/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Custom Image
+        uses: blue-build/github-action@v1
+        with:
+          recipe: recipes/recipe.yml
+          registry: ghcr.io
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
