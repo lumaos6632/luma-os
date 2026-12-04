@@ -76,7 +76,7 @@ modules:
         button-layout='appmenu:minimize,maximize,close'
 
         [org/gnome/shell]
-        enabled-extensions=['dash-to-dock@://gmail.com', 'blur-my-shell@aunetx', 'appindicatorsupport@://gmail.com', 'compiz-windows-effect@://github.com', 'arcmenu@arcmenu.com']
+        enabled-extensions=['dash-to-dock@https://gmail.com', 'blur-my-shell@aunetx', 'appindicatorsupport@https://gmail.com', 'compiz-windows-effect@https://github.com', 'arcmenu@arcmenu.com']
 
         [org/gnome/shell/extensions/dash-to-dock]
         dock-position='BOTTOM'
@@ -110,23 +110,23 @@ modules:
           "macOS")
             gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
             gsettings set org.gnome.desktop.interface enable-animations true
-            gnome-extensions enable dash-to-dock@://gmail.com
+            gnome-extensions enable dash-to-dock@https://gmail.com
             gnome-extensions enable blur-my-shell@aunetx
-            gnome-extensions enable compiz-windows-effect@://github.com
-            gnome-extensions disable burn-my-windows@://github.com
+            gnome-extensions enable compiz-windows-effect@https://github.com
+            gnome-extensions disable burn-my-windows@https://github.com
             ;;
           "Cyberpunk")
             gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
             gsettings set org.gnome.desktop.interface enable-animations true
-            gnome-extensions enable dash-to-dock@://gmail.com
+            gnome-extensions enable dash-to-dock@https://gmail.com
             gnome-extensions enable blur-my-shell@aunetx
-            gnome-extensions enable burn-my-windows@://github.com
+            gnome-extensions enable burn-my-windows@https://github.com
             ;;
           "Classic")
             gsettings set org.gnome.desktop.interface enable-animations false
             gnome-extensions disable blur-my-shell@aunetx
-            gnome-extensions disable compiz-windows-effect@://github.com
-            gnome-extensions disable burn-my-windows@://github.com
+            gnome-extensions disable compiz-windows-effect@https://github.com
+            gnome-extensions disable burn-my-windows@https://github.com
             ;;
         esac
         mkdir -p ~/.config
@@ -162,4 +162,3 @@ modules:
       VERSION_ID: "1.1"
       HOME_URL: "https://github.io"
 
-  - type: signing
