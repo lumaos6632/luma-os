@@ -30,8 +30,9 @@ jobs:
         run: |
           sudo docker run --rm --privileged \
             -v /var/run/docker.sock:/var/run/docker.sock \
+            -v /home/runner/.docker:/root/.docker \
             -v "$PWD":/work \
             -w /work \
             --entrypoint bluebuild \
             ghcr.io/blue-build/cli:latest \
-            build --no-sign --push recipes/recipe.yml
+            build --no-sign --push --registry ghcr.io/lumaos6632 recipes/recipe.yml
