@@ -1,6 +1,6 @@
 name: luma-os
-description: Luma OS — minimal, smooth and gaming-ready atomic Linux OS with macOS and Cyberpunk themes.
-base-image: ghcr.io/ublue-os/silverblue-nvidia
+description: Luma OS — smooth, minimal and gaming-ready atomic OS powered by KDE Plasma 6.
+base-image: ghcr.io/ublue-os/kinoite-nvidia
 image-version: latest
 
 modules:
@@ -13,22 +13,13 @@ modules:
     install:
       - gamemode
       - mangohud
-      - zenity
-      - ulauncher
+      - goverlay
+      - fastfetch
       - papirus-icon-theme
-      - gnome-tweaks
-      - dconf-editor
-      - NetworkManager-openvpn-gnome
+      - bibata-cursor-themes
+      - kdialog
+      - NetworkManager-openvpn
       - wireguard-tools
-
-  - type: gnome-extensions
-    install:
-      - Dash to Dock
-      - Blur my Shell
-      - AppIndicator and KStatusNotifierItem Support
-      - Compiz windows effect
-      - Burn My Windows
-      - ArcMenu
 
   - type: default-flatpaks
     configurations:
@@ -37,99 +28,104 @@ modules:
         install:
           - app.zen_browser.zen
           - org.telegram.desktop
+          - dev.vencord.Vesktop
           - com.valvesoftware.Steam
           - net.lutris.Lutris
           - com.usebottles.bottles
           - net.davidotek.pupgui2
           - com.obsproject.Studio
-          - org.videolan.VLC
-          - org.kde.krita
-          - org.libreoffice.LibreOffice
-          - com.github.wwmm.easyeffects
-          - com.mattjakeman.ExtensionManager
-          - io.github.flattool.Warehouse
-          - it.mijorus.gearlever
           - io.missioncenter.MissionCenter
+          - io.github.flattool.Warehouse
           - com.github.tchx84.Flatseal
-          - com.rafaelmardojai.Blanket
 
   - type: script
     snippets:
       - "rm -f /usr/share/pixmaps/fedora-gdm-logo.png /usr/share/pixmaps/fedora-logo*.png"
+      - 'echo "Luma OS release 1.1 (Plasma Gaming Edition)" > /etc/fedora-release'
+      - 'echo "Luma OS release 1.1 (Plasma Gaming Edition)" > /etc/system-release'
+      - 'sed -i "s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"Luma OS\"/" /etc/default/grub || true'
       - |
-        mkdir -p /etc/dconf/db/gdm.d /etc/dconf/db/local.d
-        cat << 'EOF' > /etc/dconf/db/gdm.d/01-lumaos
-        [org/gnome/login-screen]
-        logo=''
+        mkdir -p /etc/xdg/fastfetch
+        cat << 'EOF' > /etc/xdg/fastfetch/config.jsonc
+        {
+          "modules": [
+            "title",
+            "separator",
+            { "type": "os", "key": "OS", "format": "Luma OS 1.1 (x86_64)" },
+            { "type": "kernel", "key": "Kernel", "format": "Luma Kernel {2}" },
+            "uptime",
+            "packages",
+            "shell",
+            "de",
+            "wm",
+            "theme",
+            "icons",
+            "cpu",
+            "gpu",
+            "memory"
+          ]
+        }
         EOF
-        cat << 'EOF' > /etc/dconf/db/local.d/01-lumaos-macos
-        [org/gnome/desktop/interface]
-        color-scheme='prefer-dark'
-        icon-theme='Papirus-Dark'
-        enable-animations=true
-        font-antialiasing='rgba'
+      - |
+        mkdir -p /etc/xdg
+        cat << 'EOF' > /etc/xdg/kdeglobals
+        [General]
+        ColorScheme=BreezeDark
+        Name=Luma Dark
 
-        [org/gnome/desktop/background]
-        picture-options='none'
-        primary-color='#0b0f19'
-        secondary-color='#1e1b4b'
-        color-shading-type='vertical'
+        [Icons]
+        Theme=Papirus-Dark
 
-        [org/gnome/desktop/wm/preferences]
-        button-layout='appmenu:minimize,maximize,close'
-
-        [org/gnome/shell]
-        enabled-extensions=['dash-to-dock@https://gmail.com', 'blur-my-shell@aunetx', 'appindicatorsupport@https://gmail.com', 'compiz-windows-effect@https://github.com', 'arcmenu@arcmenu.com']
-
-        [org/gnome/shell/extensions/dash-to-dock]
-        dock-position='BOTTOM'
-        dock-fixed=false
-        intellihide=true
-        require-pressure-to-show=false
-        extend-height=false
-        icon-size-fixed=false
-        dash-max-icon-size=48
-        custom-theme-shrink=true
-        transparency-mode='DYNAMIC'
-        background-opacity=0.45
-        show-show-apps-button=true
-        show-apps-at-top=false
-        running-indicator-style='DOTS'
+        [KDE]
+        LookAndFeelPackage=org.kde.breezedark.desktop
+        SingleClick=false
         EOF
-        dconf update
+        cat << 'EOF' > /etc/xdg/kcminputrc
+        [Mouse]
+        cursorTheme=Bibata-Modern-Ice
+        cursorSize=24
+        EOF
+        cat << 'EOF' > /etc/xdg/kwinrc
+        [Plugins]
+        blurEnabled=true
+        contrastEnabled=true
+        wobblywindowsEnabled=true
+
+        [Effect-blur]
+        BlurStrength=11
+        NoiseStrength=2
+        EOF
+        cat << 'EOF' > /etc/xdg/kglobalshortcutsrc
+        [krunner.desktop]
+        _launch=Meta+Space\tAlt+Space\tSearch,Alt+Space\tAlt+F2\tSearch,KRunner
+        EOF
       - |
         cat << 'EOF' > /usr/bin/luma-theme-switcher
         #!/bin/bash
-        CHOICE=$(zenity --list --radiolist \
-          --title="Добро пожаловать в Luma OS 1.1" \
-          --text="Выберите стиль оформления вашего рабочего стола:" \
-          --column="Выбор" --column="Стиль" --column="Описание" \
-          TRUE "macOS" "Плавающий док снизу, стеклянное размытие и плавная анимация окон" \
-          FALSE "Cyberpunk" "Яркие неоновые анимации окон Burn My Windows и эффект стекла" \
-          FALSE "Classic" "Строгий минималистичный режим без лишних эффектов (максимум FPS)" \
-          --width=640 --height=280)
+        CHOICE=$(kdialog --title "Добро пожаловать в Luma OS 1.1" --radiolist "Выберите стиль оформления рабочего стола:" \
+          1 "macOS Dark (плавные окна, стеклянное размытие, иконки Papirus и курсор Bibata)" on \
+          2 "Cyberpunk Neon (яркие эффекты окон и максимальное размытие)" off \
+          3 "Gaming Lite (отключены эффекты прозрачности для максимального FPS)" off)
 
         case "$CHOICE" in
-          "macOS")
-            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-            gsettings set org.gnome.desktop.interface enable-animations true
-            gnome-extensions enable dash-to-dock@https://gmail.com
-            gnome-extensions enable blur-my-shell@aunetx
-            gnome-extensions enable compiz-windows-effect@https://github.com
-            gnome-extensions disable burn-my-windows@https://github.com
+          1)
+            plasma-apply-lookandfeel -a org.kde.breezedark.desktop
+            plasma-apply-cursortheme Bibata-Modern-Ice
+            kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
+            kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled true
+            qdbus6 org.kde.KWin /KWin reconfigure
             ;;
-          "Cyberpunk")
-            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-            gsettings set org.gnome.desktop.interface enable-animations true
-            gnome-extensions enable dash-to-dock@https://gmail.com
-            gnome-extensions enable blur-my-shell@aunetx
-            gnome-extensions enable burn-my-windows@https://github.com
+          2)
+            plasma-apply-lookandfeel -a org.kde.breezedark.desktop
+            plasma-apply-cursortheme Bibata-Modern-Ice
+            kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
+            kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 14
+            qdbus6 org.kde.KWin /KWin reconfigure
             ;;
-          "Classic")
-            gsettings set org.gnome.desktop.interface enable-animations false
-            gnome-extensions disable blur-my-shell@aunetx
-            gnome-extensions disable compiz-windows-effect@https://github.com
-            gnome-extensions disable burn-my-windows@https://github.com
+          3)
+            kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
+            kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled false
+            qdbus6 org.kde.KWin /KWin reconfigure
             ;;
         esac
         mkdir -p ~/.config
@@ -139,7 +135,7 @@ modules:
         cat << 'EOF' > /usr/share/applications/luma-theme-switcher.desktop
         [Desktop Entry]
         Name=Luma Theme Switcher
-        Comment=Выбор стиля интерфейса Luma OS (macOS / Cyberpunk / Classic)
+        Comment=Выбор стиля интерфейса Luma OS (KDE Plasma 6)
         Exec=/usr/bin/luma-theme-switcher
         Icon=preferences-desktop-theme
         Terminal=false
@@ -158,10 +154,8 @@ modules:
   - type: os-release
     properties:
       NAME: "Luma OS"
-      PRETTY_NAME: "Luma OS 1.1 (Minimal Gaming Edition)"
+      PRETTY_NAME: "Luma OS 1.1 (Plasma Gaming Edition)"
       ID: lumaos
-      ID_LIKE: fedora
       VERSION: "1.1"
       VERSION_ID: "1.1"
       HOME_URL: "https://github.io"
-
