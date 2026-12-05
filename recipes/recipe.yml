@@ -16,7 +16,6 @@ modules:
       - goverlay
       - fastfetch
       - papirus-icon-theme
-      - bibata-cursor-themes
       - kdialog
       - NetworkManager-openvpn
       - wireguard-tools
@@ -80,11 +79,6 @@ modules:
         LookAndFeelPackage=org.kde.breezedark.desktop
         SingleClick=false
         EOF
-        cat << 'EOF' > /etc/xdg/kcminputrc
-        [Mouse]
-        cursorTheme=Bibata-Modern-Ice
-        cursorSize=24
-        EOF
         cat << 'EOF' > /etc/xdg/kwinrc
         [Plugins]
         blurEnabled=true
@@ -103,21 +97,19 @@ modules:
         cat << 'EOF' > /usr/bin/luma-theme-switcher
         #!/bin/bash
         CHOICE=$(kdialog --title "Добро пожаловать в Luma OS 1.1" --radiolist "Выберите стиль оформления рабочего стола:" \
-          1 "macOS Dark (плавные окна, стеклянное размытие, иконки Papirus и курсор Bibata)" on \
+          1 "macOS Dark (плавные окна, стеклянное размытие и иконки Papirus)" on \
           2 "Cyberpunk Neon (яркие эффекты окон и максимальное размытие)" off \
           3 "Gaming Lite (отключены эффекты прозрачности для максимального FPS)" off)
 
         case "$CHOICE" in
           1)
             plasma-apply-lookandfeel -a org.kde.breezedark.desktop
-            plasma-apply-cursortheme Bibata-Modern-Ice
             kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
             kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled true
             qdbus6 org.kde.KWin /KWin reconfigure
             ;;
           2)
             plasma-apply-lookandfeel -a org.kde.breezedark.desktop
-            plasma-apply-cursortheme Bibata-Modern-Ice
             kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
             kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 14
             qdbus6 org.kde.KWin /KWin reconfigure
