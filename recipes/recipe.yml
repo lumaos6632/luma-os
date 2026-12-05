@@ -30,27 +30,28 @@ modules:
       - Burn My Windows
       - ArcMenu
 
-  - type: default-flatpaks@v2
-    notify: true
-    system:
-      install:
-        - app.zen_browser.zen
-        - org.telegram.desktop
-        - com.valvesoftware.Steam
-        - net.lutris.Lutris
-        - com.usebottles.bottles
-        - net.davidotek.pupgui2
-        - com.obsproject.Studio
-        - org.videolan.VLC
-        - org.kde.krita
-        - org.libreoffice.LibreOffice
-        - com.github.wwmm.easyeffects
-        - com.mattjakeman.ExtensionManager
-        - io.github.flattool.Warehouse
-        - it.mijorus.gearlever
-        - io.missioncenter.MissionCenter
-        - com.github.tchx84.Flatseal
-        - com.rafaelmardojai.Blanket
+  - type: default-flatpaks
+    configurations:
+      - notify: true
+        scope: system
+        install:
+          - app.zen_browser.zen
+          - org.telegram.desktop
+          - com.valvesoftware.Steam
+          - net.lutris.Lutris
+          - com.usebottles.bottles
+          - net.davidotek.pupgui2
+          - com.obsproject.Studio
+          - org.videolan.VLC
+          - org.kde.krita
+          - org.libreoffice.LibreOffice
+          - com.github.wwmm.easyeffects
+          - com.mattjakeman.ExtensionManager
+          - io.github.flattool.Warehouse
+          - it.mijorus.gearlever
+          - io.missioncenter.MissionCenter
+          - com.github.tchx84.Flatseal
+          - com.rafaelmardojai.Blanket
 
   - type: script
     snippets:
@@ -163,3 +164,4 @@ modules:
       VERSION: "1.1"
       VERSION_ID: "1.1"
       HOME_URL: "https://github.io"
+
