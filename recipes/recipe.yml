@@ -30,7 +30,7 @@ modules:
       - Burn My Windows
       - ArcMenu
 
-  - type: default-flatpaks
+  - type: default-flatpaks@v2
     notify: true
     system:
       install:
