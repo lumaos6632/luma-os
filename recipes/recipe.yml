@@ -98,7 +98,7 @@ modules:
         EOF
         dconf update
       - |
-        cat << 'EOF' > /usr/local/bin/luma-theme-switcher
+        cat << 'EOF' > /usr/bin/luma-theme-switcher
         #!/bin/bash
         CHOICE=$(zenity --list --radiolist \
           --title="Добро пожаловать в Luma OS 1.1" \
@@ -135,12 +135,12 @@ modules:
         mkdir -p ~/.config
         touch ~/.config/luma-welcomed
         EOF
-        chmod +x /usr/local/bin/luma-theme-switcher
+        chmod +x /usr/bin/luma-theme-switcher
         cat << 'EOF' > /usr/share/applications/luma-theme-switcher.desktop
         [Desktop Entry]
         Name=Luma Theme Switcher
         Comment=Выбор стиля интерфейса Luma OS (macOS / Cyberpunk / Classic)
-        Exec=/usr/local/bin/luma-theme-switcher
+        Exec=/usr/bin/luma-theme-switcher
         Icon=preferences-desktop-theme
         Terminal=false
         Type=Application
@@ -150,7 +150,7 @@ modules:
         cat << 'EOF' > /etc/xdg/autostart/luma-welcome.desktop
         [Desktop Entry]
         Name=Luma Welcome
-        Exec=bash -c '[ ! -f ~/.config/luma-welcomed ] && /usr/local/bin/luma-theme-switcher'
+        Exec=bash -c '[ ! -f ~/.config/luma-welcomed ] && /usr/bin/luma-theme-switcher'
         Type=Application
         X-GNOME-Autostart-enabled=true
         EOF
