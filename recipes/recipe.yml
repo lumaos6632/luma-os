@@ -50,7 +50,6 @@ modules:
         - it.mijorus.gearlever
         - io.missioncenter.MissionCenter
         - com.github.tchx84.Flatseal
-        - com.protonvpn.www
         - com.rafaelmardojai.Blanket
 
   - type: script
