@@ -26,6 +26,7 @@ jobs:
           sudo docker run --rm --privileged \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD/output":/work \
+            --entrypoint bluebuild \
             ghcr.io/blue-build/cli:latest \
             generate-iso --web-ui --iso-name luma-os.iso image ghcr.io/lumaos6632/luma-os:latest
           sudo find /work -name "luma-os.iso" -exec cp {} ./output/luma-os.iso \; 2>/dev/null || true
