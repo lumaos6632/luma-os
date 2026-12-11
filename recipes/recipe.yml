@@ -19,6 +19,11 @@ modules:
       - kdialog
       - NetworkManager-openvpn
       - wireguard-tools
+      - gcc
+      - gcc-c++
+      - cmake
+      - make
+      - gdb
 
   - type: default-flatpaks
     configurations:
@@ -150,4 +155,4 @@ modules:
       ID: lumaos
       VERSION: "1.1"
       VERSION_ID: "1.1"
-      HOME_URL: "https://github.io"
+
