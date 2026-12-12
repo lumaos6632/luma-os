@@ -1,6 +1,6 @@
 name: luma-os
 description: Luma OS — smooth, minimal and gaming-ready atomic OS powered by KDE Plasma 6.
-base-image: ghcr.io/ublue-os/kinoite-nvidia
+base-image: ghcr.io/ublue-os/kinoite-nvidia-open
 image-version: latest
 
 modules:
@@ -10,13 +10,19 @@ modules:
         destination: /
 
   - type: rpm-ostree
+    remove:
+      - fedora-logos
+      - fedora-release-notes
     install:
+      - generic-logos
+      - calamares
       - gamemode
       - mangohud
       - goverlay
       - fastfetch
       - papirus-icon-theme
       - kdialog
+      - qt6-qttools
       - NetworkManager-openvpn
       - wireguard-tools
       - gcc
@@ -47,7 +53,43 @@ modules:
       - "rm -f /usr/share/pixmaps/fedora-gdm-logo.png /usr/share/pixmaps/fedora-logo*.png"
       - 'echo "Luma OS release 1.1 (Plasma Gaming Edition)" > /etc/fedora-release'
       - 'echo "Luma OS release 1.1 (Plasma Gaming Edition)" > /etc/system-release'
+      - 'echo "Luma OS release 1.1 (Plasma Gaming Edition)" > /etc/redhat-release'
       - 'sed -i "s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"Luma OS\"/" /etc/default/grub || true'
+      - 'sed -i "s/Fedora/Luma OS/g" /etc/anaconda/product.d/*.conf 2>/dev/null || true'
+      - 'sed -i "s/Name=Calamares/Name=Install Luma OS 1.1/g; s/Name\[ru\]=.*/Name[ru]=Установить Luma OS 1.1/g" /usr/share/applications/calamares.desktop 2>/dev/null || true'
+      - |
+        mkdir -p /etc/calamares/branding/lumaos
+        cat << 'EOF' > /etc/calamares/branding/lumaos/branding.desc
+        ---
+        componentName: lumaos
+        welcomeStyleCalamares: false
+        welcomeExpandingLogo: true
+        windowExpanding: normal
+        windowSize: 850px,540px
+        windowPlacement: center
+
+        strings:
+            productName:         "Luma OS"
+            shortProductName:    "Luma OS"
+            version:             "1.1"
+            shortVersion:        "1.1"
+            versionedName:       "Luma OS 1.1"
+            shortVersionedName:  "Luma OS 1.1"
+            bootloaderEntryName: "Luma OS"
+            productUrl:          "https://github.io"
+            supportUrl:          "https://github.com"
+
+        images:
+            productLogo:         "start-here-kde"
+            productIcon:         "start-here-kde"
+            productWelcome:      "start-here-kde"
+
+        style:
+           sidebarBackground:    "#0b0e14"
+           sidebarText:          "#f1f5f9"
+           sidebarTextSelect:    "#38bdf8"
+           sidebarTextHighlight: "#151a24"
+        EOF
       - |
         mkdir -p /etc/xdg/fastfetch
         cat << 'EOF' > /etc/xdg/fastfetch/config.jsonc
@@ -94,56 +136,71 @@ modules:
         BlurStrength=11
         NoiseStrength=2
         EOF
-        cat << 'EOF' > /etc/xdg/kglobalshortcutsrc
-        [krunner.desktop]
-        _launch=Meta+Space\tAlt+Space\tSearch,Alt+Space\tAlt+F2\tSearch,KRunner
-        EOF
       - |
         cat << 'EOF' > /usr/bin/luma-theme-switcher
         #!/bin/bash
+        if [ "$1" = "--autostart" ]; then
+          sleep 4
+          if [ -f "$HOME/.config/luma-welcomed" ]; then
+            exit 0
+          fi
+        fi
+
         CHOICE=$(kdialog --title "Добро пожаловать в Luma OS 1.1" --radiolist "Выберите стиль оформления рабочего стола:" \
-          1 "macOS Dark (плавные окна, стеклянное размытие и иконки Papirus)" on \
-          2 "Cyberpunk Neon (яркие эффекты окон и максимальное размытие)" off \
-          3 "Gaming Lite (отключены эффекты прозрачности для максимального FPS)" off)
+          1 "macOS Dark (тёмный стиль, плавные окна, размытие и иконки Papirus)" on \
+          2 "Cyberpunk Neon (максимальное неоновое размытие и эффекты)" off \
+          3 "Classic Windows (светлая классическая тема и максимум FPS)" off)
 
         case "$CHOICE" in
           1)
             plasma-apply-lookandfeel -a org.kde.breezedark.desktop
+            plasma-apply-colorscheme BreezeDark
+            kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
             kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
             kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled true
-            qdbus6 org.kde.KWin /KWin reconfigure
+            kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 11
+            qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || qdbus org.kde.KWin /KWin reconfigure 2>/dev/null || true
             ;;
           2)
             plasma-apply-lookandfeel -a org.kde.breezedark.desktop
+            plasma-apply-colorscheme BreezeDark
+            kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
             kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
-            kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 14
-            qdbus6 org.kde.KWin /KWin reconfigure
+            kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled true
+            kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 15
+            qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || qdbus org.kde.KWin /KWin reconfigure 2>/dev/null || true
             ;;
           3)
+            plasma-apply-lookandfeel -a org.kde.breeze.desktop
+            plasma-apply-colorscheme BreezeLight
+            kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus
             kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
             kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled false
-            qdbus6 org.kde.KWin /KWin reconfigure
+            qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || qdbus org.kde.KWin /KWin reconfigure 2>/dev/null || true
             ;;
         esac
-        mkdir -p ~/.config
-        touch ~/.config/luma-welcomed
+
+        mkdir -p "$HOME/.config"
+        touch "$HOME/.config/luma-welcomed"
         EOF
         chmod +x /usr/bin/luma-theme-switcher
+
         cat << 'EOF' > /usr/share/applications/luma-theme-switcher.desktop
         [Desktop Entry]
         Name=Luma Theme Switcher
-        Comment=Выбор стиля интерфейса Luma OS (KDE Plasma 6)
+        Comment=Выбор стиля интерфейса Luma OS (macOS, Cyberpunk, Windows)
         Exec=/usr/bin/luma-theme-switcher
         Icon=preferences-desktop-theme
         Terminal=false
         Type=Application
         Categories=Settings;DesktopSettings;
         EOF
+
         mkdir -p /etc/xdg/autostart
         cat << 'EOF' > /etc/xdg/autostart/luma-welcome.desktop
         [Desktop Entry]
         Name=Luma Welcome
-        Exec=bash -c '[ ! -f ~/.config/luma-welcomed ] && /usr/bin/luma-theme-switcher'
+        Exec=/usr/bin/luma-theme-switcher --autostart
         Type=Application
         X-GNOME-Autostart-enabled=true
         EOF
@@ -155,4 +212,4 @@ modules:
       ID: lumaos
       VERSION: "1.1"
       VERSION_ID: "1.1"
-
+      HOME_URL: "https://github.io"
