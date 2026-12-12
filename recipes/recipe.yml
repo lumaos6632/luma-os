@@ -1,6 +1,6 @@
 name: luma-os
 description: Luma OS — smooth, minimal and gaming-ready atomic OS powered by KDE Plasma 6.
-base-image: ghcr.io/ublue-os/kinoite-nvidia-open
+base-image: ghcr.io/ublue-os/kinoite-nvidia
 image-version: latest
 
 modules:
