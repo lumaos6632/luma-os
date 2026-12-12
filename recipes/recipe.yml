@@ -10,11 +10,7 @@ modules:
         destination: /
 
   - type: rpm-ostree
-    remove:
-      - fedora-logos
-      - fedora-release-notes
     install:
-      - generic-logos
       - calamares
       - gamemode
       - mangohud
